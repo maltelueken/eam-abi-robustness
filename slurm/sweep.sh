@@ -67,8 +67,12 @@
 # not describe the same search space.
 #
 # The consequence is that a job killed at the walltime restarts from trial zero rather than
-# resuming, so size `--time` and `hydra.sweeper.n_trials` to fit each other. The limit below is a
-# guess at the partition's maximum; `sbatch --time=<hh:mm:ss> slurm/sweep.sh ...` overrides it.
+# resuming, so size `--time` and `hydra.sweeper.n_trials` to fit each other. It must not simply be
+# the partition's maximum either: SURF prices a job at its full walltime when it starts, and at
+# 120:00:00 the budget check cancelled the LBA sweep the moment it got a node (`CANCELLED by 0`,
+# admin comment `reason=budget`, no batch step and so no log file) -- with ample budget left.
+# The RDM sweeps finished in about 12 hours; `sbatch --time=<hh:mm:ss> slurm/sweep.sh ...`
+# overrides the limit below.
 #
 #SBATCH --job-name=eam_abi_sweep
 #SBATCH --nodes=1
@@ -76,7 +80,7 @@
 #SBATCH --cpus-per-task=9
 #SBATCH --gpus=1
 #SBATCH --partition=gpu_mig
-#SBATCH --time=120:00:00
+#SBATCH --time=24:00:00
 #SBATCH --output=/projects/0/prjs1372/eam-abi-robustness/slurm/logs/%x_%j.out
 #SBATCH --error=/projects/0/prjs1372/eam-abi-robustness/slurm/logs/%x_%j.err
 

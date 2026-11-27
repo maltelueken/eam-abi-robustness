@@ -7,6 +7,7 @@ studies differ only in configuration, not in code.
 | script | stage |
 |---|---|
 | `train_npe.py` | Train the neural posterior estimator and log recovery diagnostics. |
+| `train_frozen_summary.py` | Retrain an arm's inference networks on its frozen summary networks (studies 2 and 5, RDM). |
 | `generate_test_data.py` | Simulate the held-out test datasets for every case. |
 | `prior_stats.py` | Dump prior draws, for the prior ranges shown in the figures. |
 | `prior_pushforward.py` | Figure of the training prior, the data it generates, and example datasets. |

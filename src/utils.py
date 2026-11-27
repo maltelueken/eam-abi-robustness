@@ -43,7 +43,7 @@ def get_decay_steps(num_epochs, num_batches):
     return num_epochs * num_batches
 
 
-def get_checkpoint_path(cfg):
+def get_checkpoint_path(cfg, run_dir=None):
     """Return the path the trained network is loaded from.
 
     Two halves. The filename comes from the ModelCheckpoint callback, selected by `_target_`
@@ -56,10 +56,16 @@ def get_checkpoint_path(cfg):
 
     Only reads go through here: `train_npe` writes through the callback itself, so a study that
     borrows another's network cannot overwrite it.
+
+    `run_dir` reads another run directory than `npe_path`'s, under the same filename:
+    `frozen_summary.frozen_summary_checkpoint` reads the arm whose summary networks it freezes.
     """
+    if run_dir is None:
+        run_dir = cfg.get("npe_path", ".")
+
     for callback in cfg["callbacks"]:
         if callback["_target_"].endswith("ModelCheckpoint"):
-            return os.path.join(cfg.get("npe_path", "."), callback["filepath"])
+            return os.path.join(run_dir, callback["filepath"])
 
     msg = "No ModelCheckpoint callback found in cfg['callbacks']; cannot locate the saved model."
     raise ValueError(msg)
@@ -67,6 +73,11 @@ def get_checkpoint_path(cfg):
 
 def load_approximator(cfg):
     """Load an approximator object."""
+    # Registers `FrozenSummary` with Keras, without which a checkpoint written by
+    # scripts/train_frozen_summary.py does not deserialize. Imported here rather than at the top:
+    # it pulls in bayesflow, and this module is imported where nothing else needs it.
+    import frozen_summary  # noqa: F401, PLC0415
+
     simulator = instantiate(cfg["simulator"], _convert_="partial")
 
     approximator = keras.saving.load_model(get_checkpoint_path(cfg))

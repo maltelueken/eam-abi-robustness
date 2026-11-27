@@ -100,6 +100,17 @@ model_family: ${hydra:runtime.choices.model}
 # empirical study applies networks trained on simulations rather than training its own.
 npe_path: .
 
+# scripts/train_frozen_summary.py only: the trained arm whose summary networks it freezes under
+# new inference networks, trained under this run's model (see src/frozen_summary.py). Null
+# everywhere else. Setting it is an override, so it lands in `override_dirname` and gives the
+# retrained networks a run directory of their own inside the model's; `predict_npe` and
+# `check_robustness` find them there when they are passed the same override.
+frozen_summary_from: null
+
+# The run directory that arm's `train_npe` wrote: its own model's, in this run's experiment and
+# inference method, without overrides. Read only when `frozen_summary_from` is set.
+frozen_summary_path: ${hydra:runtime.cwd}/outputs/${hydra:runtime.choices.experiment}/${frozen_summary_from}/${hydra:runtime.choices.inference-method}
+
 # Shared across inference methods: test data and MCMC ground truth do not depend on the
 # approximator, so every method is compared against the same held-out data.
 test_data_path: ${hydra:runtime.cwd}/outputs/${hydra:runtime.choices.experiment}/${model_family}

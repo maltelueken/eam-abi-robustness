@@ -1,0 +1,24 @@
+# @package _global_
+#
+# The architecture every RDM model trains at.
+#
+# Written by scripts/select_architecture.py from the family's Optuna sweep; edit by hand
+# only to pin an architecture deliberately, since the next sweep of this family
+# overwrites the file. The keys are exactly the ones the sweeper searches over, and the
+# network nodes under conf/approximator/*_network/ interpolate them.
+#
+# study:     train_npe-rdm-flow_matching-set_transformer  (sqlite:///multirun/train_npe_trials_rdm.db)
+# swept on:  experiment_2 / rdm_simple_meta
+# trial:     15 of 21, Pareto front of 6
+# objective: rmse=0.2896, contraction=0.8896, calibration_error=0.008814
+# selected:  nearest ideal point, weights (1.0, 1.0, 1.0), distance 0.5616
+# written:   2026-10-10T10:53:17+00:00
+architecture_family: rdm
+
+inference_mlp_depth: 6
+inference_mlp_width: 9
+summary_dim: 29
+summary_embed_depth: 2
+summary_embed_width: 4
+summary_expansion_factor: 2
+summary_num_seeds: 3
